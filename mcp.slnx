@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/DotnetDebug.Mcp/DotnetDebug.Mcp.csproj" />
     <Project Path="src/EdgeRouter.Mcp/EdgeRouter.Mcp.csproj" />
     <Project Path="src/HomeAssistant.Mcp/HomeAssistant.Mcp.csproj" />
     <Project Path="src/Mcp.Common/Mcp.Common.csproj" />

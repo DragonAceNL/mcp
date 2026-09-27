@@ -4,5 +4,7 @@
     <PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.0" />
     <PackageVersion Include="SSH.NET" Version="2026.0.0" />
     <PackageVersion Include="Microsoft.PowerShell.SDK" Version="7.6.6" />
+    <PackageVersion Include="ClrDebug" Version="0.4.2" />
+    <PackageVersion Include="Microsoft.Diagnostics.DbgShim.win-x64" Version="10.0.745401" />
   </ItemGroup>
 </Project>

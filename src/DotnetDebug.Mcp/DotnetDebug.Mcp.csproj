@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>DotnetDebug.Mcp</AssemblyName>
+    <RootNamespace>DotnetDebug.Mcp</RootNamespace>
+    <!-- ICorDebug via dbgshim is Windows-x64 only in this build. -->
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="ModelContextProtocol" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+    <PackageReference Include="ClrDebug" />
+    <PackageReference Include="Microsoft.Diagnostics.DbgShim.win-x64" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Mcp.Common\Mcp.Common.csproj" />
+  </ItemGroup>
+</Project>
