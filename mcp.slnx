@@ -2,7 +2,10 @@
   <Folder Name="/src/">
     <Project Path="src/DotnetDebug.Mcp/DotnetDebug.Mcp.csproj" />
     <Project Path="src/EdgeRouter.Mcp/EdgeRouter.Mcp.csproj" />
+    <Project Path="src/HardwareMonitor.Mcp/HardwareMonitor.Mcp.csproj" />
+    <Project Path="src/HMailServer.Mcp/HMailServer.Mcp.csproj" />
     <Project Path="src/HomeAssistant.Mcp/HomeAssistant.Mcp.csproj" />
+    <Project Path="src/Mail.Mcp/Mail.Mcp.csproj" />
     <Project Path="src/Mcp.Common/Mcp.Common.csproj" />
     <Project Path="src/Synology.Mcp/Synology.Mcp.csproj" />
     <Project Path="src/Tasmota.Mcp/Tasmota.Mcp.csproj" />
@@ -13,4 +16,10 @@
   <Folder Name="/tests/">
     <Project Path="tests/Mcp.Validate/Mcp.Validate.csproj" />
   </Folder>
+  <Project Path="../playerauctions/src/PlayerAuctions.Core/PlayerAuctions.Core.csproj" />
+  <Project Path="../playerauctions/src/PlayerAuctions.Data/PlayerAuctions.Data.csproj" />
+  <Project Path="../playerauctions/src/PlayerAuctions.Mail/PlayerAuctions.Mail.csproj" />
+  <Project Path="../playerauctions/src/PlayerAuctions.Playwright/PlayerAuctions.Playwright.csproj" />
+  <Project Path="../playerauctions/src/PlayerAuctions.Seeder/PlayerAuctions.Seeder.csproj" />
+  <Project Path="../playerauctions/tools/PlayerAuctions.SessionProbe/PlayerAuctions.SessionProbe.csproj" />
 </Solution>

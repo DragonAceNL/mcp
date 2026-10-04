@@ -54,22 +54,33 @@ public sealed class WinRmSession : IDisposable
         {
             return await Task.Run(() =>
             {
-                var rs = GetRunspace();
-                using var ps = PowerShell.Create();
-                ps.Runspace = rs;
-                configure(ps);
-                if (json)
-                    ps.AddCommand("ConvertTo-Json").AddParameter("Depth", 5);
-                else
-                    ps.AddCommand("Out-String").AddParameter("Width", 240);
+                try
+                {
+                    var rs = GetRunspace();
+                    using var ps = PowerShell.Create();
+                    ps.Runspace = rs;
+                    configure(ps);
+                    if (json)
+                        ps.AddCommand("ConvertTo-Json").AddParameter("Depth", 5);
+                    else
+                        ps.AddCommand("Out-String").AddParameter("Width", 240);
 
-                var output = ps.Invoke();
-                var text = string.Concat(output.Select(o => o?.ToString())).TrimEnd();
-                var error = ps.HadErrors && ps.Streams.Error.Count > 0
-                    ? string.Join("\n", ps.Streams.Error.Select(e => e.ToString()))
-                    : null;
-                ResetIdle();
-                return new PsResult(text, error);
+                    var output = ps.Invoke();
+                    var text = string.Concat(output.Select(o => o?.ToString())).TrimEnd();
+                    var error = ps.HadErrors && ps.Streams.Error.Count > 0
+                        ? string.Join("\n", ps.Streams.Error.Select(e => e.ToString()))
+                        : null;
+                    ResetIdle();
+                    return new PsResult(text, error);
+                }
+                catch (Exception ex)
+                {
+                    // Connection/transport failures throw here; drop the dead runspace and
+                    // surface a readable message instead of an opaque MCP error.
+                    DisposeRunspace();
+                    var msg = ex.InnerException is { } inner ? $"{ex.Message} ({inner.Message})" : ex.Message;
+                    return new PsResult(string.Empty, $"{ex.GetType().Name}: {msg}");
+                }
             }, ct).ConfigureAwait(false);
         }
         finally

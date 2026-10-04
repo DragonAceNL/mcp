@@ -23,18 +23,18 @@ public sealed class WindowsClient
 
     public async Task<string> SystemInfoAsync(CancellationToken ct)
     {
+        // CIM/ServerManager need admin; degrade gracefully for least-privilege accounts.
         const string script = @"
-$os = Get-CimInstance Win32_OperatingSystem
-$cs = Get-CimInstance Win32_ComputerSystem
+$os = Get-CimInstance Win32_OperatingSystem -ErrorAction SilentlyContinue
+$cs = Get-CimInstance Win32_ComputerSystem -ErrorAction SilentlyContinue
 [pscustomobject]@{
   ComputerName = $env:COMPUTERNAME
-  Domain       = $cs.Domain
-  OS           = $os.Caption
-  Version      = $os.Version
-  Uptime       = (Get-Date) - $os.LastBootUpTime
-  Roles        = (Get-WindowsFeature -ErrorAction SilentlyContinue | Where-Object Installed | Where-Object { $_.FeatureType -eq 'Role' } | Select-Object -ExpandProperty Name) -join ', '
-  MemoryFreeGB = [math]::Round($os.FreePhysicalMemory/1MB,1)
-  MemoryTotGB  = [math]::Round($os.TotalVisibleMemorySize/1MB,1)
+  Domain       = if ($cs) { $cs.Domain } else { $env:USERDNSDOMAIN }
+  OS           = if ($os) { $os.Caption } else { '(needs admin to read)' }
+  Version      = if ($os) { $os.Version } else { [Environment]::OSVersion.Version.ToString() }
+  Uptime       = if ($os) { (Get-Date) - $os.LastBootUpTime } else { $null }
+  MemoryFreeGB = if ($os) { [math]::Round($os.FreePhysicalMemory/1MB,1) } else { $null }
+  MemoryTotGB  = if ($os) { [math]::Round($os.TotalVisibleMemorySize/1MB,1) } else { $null }
 } | Format-List";
         return Text(await _session.InvokeAsync(ps => ps.AddScript(script), json: false, ct));
     }

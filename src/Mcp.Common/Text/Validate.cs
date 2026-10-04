@@ -28,7 +28,7 @@ public static partial class Validate
     [GeneratedRegex("^[A-Za-z0-9_-]+$")] private static partial Regex NetworkNameRe();
     [GeneratedRegex("^[A-Za-z0-9 ._()@$-]{1,80}$")] private static partial Regex WindowsServiceNameRe();
     [GeneratedRegex("^[A-Za-z0-9 /_.-]{1,128}$")] private static partial Regex EventLogNameRe();
-    [GeneratedRegex(@"^[A-Za-z0-9._-]{1,64}$")] private static partial Regex SamAccountRe();
+    [GeneratedRegex(@"^[A-Za-z0-9 ._@\\-]{1,64}$")] private static partial Regex SamAccountRe();
 
     public static bool IsHost(string v) => HostRe().IsMatch(v);
     public static bool IsInterface(string v) => InterfaceRe().IsMatch(v);
