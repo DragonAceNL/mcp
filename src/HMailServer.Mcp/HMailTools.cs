@@ -377,18 +377,19 @@ public sealed class HMailTools(HMailState state)
         """, null, ct);
 
     [McpServerTool(Name = "hmail_spam_filter")]
-    [Description("Install or remove a global rule that keeps only mail whose From header contains the allow token (default 'robertsspaceindustries', the RSI 2FA sender) or that is addressed to one of the allowTo addresses (default support@romulans.org), and DELETES everything else before it is stored. Idempotent. mode=install|remove. Requires confirm=true to apply; otherwise returns a preview + the resulting rule read-back.")]
+    [Description("Install or remove a global rule that keeps only mail whose From header contains the allow token (default 'robertsspaceindustries', the RSI 2FA sender) or whose To header contains one of the allowTo addresses (default support@romulans.org), and DELETES everything else before it is stored. Idempotent. mode=install|remove. Requires confirm=true to apply; otherwise returns a preview + the resulting rule read-back.")]
     public Task<string> SpamFilter(
         [Description("install|remove (default install)")] string mode = "install",
         [Description("Keep mail whose From header contains this token (default robertsspaceindustries)")] string allow = "robertsspaceindustries",
-        [Description("Also keep mail whose recipients include one of these addresses (comma-separated; default support@romulans.org; empty = none)")] string allowTo = "support@romulans.org",
+        [Description("Also keep mail whose To header contains one of these addresses (comma-separated; default support@romulans.org; empty = none)")] string allowTo = "support@romulans.org",
         [Description("Rule name")] string ruleName = "Only allow RSI (2FA)",
         [Description("Must be true to apply the change")] bool confirm = false,
         CancellationToken ct = default)
     {
         var a = Ht(("mode", mode), ("allow", allow), ("allowTo", allowTo), ("ruleName", ruleName), ("confirm", confirm));
-        // Enum values are authoritative hMailServer constants: eFTFrom=1, eFTRecipientList=7, eMTNotContains=6, eRADeleteEmail=1.
-        // All criteria ANDed: delete when the sender is not allowed AND no allowed address is among the recipients.
+        // Enum values are authoritative hMailServer constants: eFTFrom=1, eFTTo=2, eMTNotContains=6, eRADeleteEmail=1.
+        // All criteria ANDed: delete when the sender is not allowed AND no allowed address is in the To header. Not the recipient list:
+        // with a catch-all (romulans.org -> donotreply@) the recipients are already rewritten when global rules run.
         return state.ComAsync("""
             $name = [string]$A.ruleName
             $allow = [string]$A.allow
@@ -402,7 +403,7 @@ public sealed class HMailTools(HMailState state)
               return [pscustomobject]@{ mode='remove'; ruleExisted=[bool]$existing; applied=[bool]$A.confirm; name=$name }
             }
 
-            $planCrit = @("From (eFTFrom=1) NotContains (eMTNotContains=6) '$allow'") + @($allowTo | ForEach-Object { "Recipients (eFTRecipientList=7) NotContains '$_'" })
+            $planCrit = @("From (eFTFrom=1) NotContains (eMTNotContains=6) '$allow'") + @($allowTo | ForEach-Object { "To (eFTTo=2) NotContains '$_'" })
             $plan = [pscustomobject]@{ name=$name; active=$true; criteria=($planCrit -join ' AND '); action='Delete e-mail (eRADeleteEmail=1)' }
             if ($A.confirm) {
               if ($existing) { $existing.Delete() }
@@ -419,7 +420,7 @@ public sealed class HMailTools(HMailState state)
               foreach ($to in $allowTo) {
                 $c = $rule.Criterias.Add()
                 $c.UsePredefined = $true
-                $c.PredefinedField = 7
+                $c.PredefinedField = 2
                 $c.MatchType = 6
                 $c.MatchValue = $to
                 $c.Save()
