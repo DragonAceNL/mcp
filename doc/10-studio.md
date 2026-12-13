@@ -25,7 +25,7 @@ new pieces that stay **suggested** until he accepts them in the app.
 | `STUDIO_DB_CONNECTION` | `Server=DRAGON-DB;Database=ROMULANSMEDIA;Integrated Security=true;TrustServerCertificate=true` | database |
 | `STUDIO_DATA_DIR` | `%LOCALAPPDATA%\RomulansStudio` | thumbnails, exports, renders |
 
-## Tools (16)
+## Tools (20)
 
 | Tool | What |
 |------|------|
@@ -33,7 +33,7 @@ new pieces that stay **suggested** until he accepts them in the app.
 | `studio_scan` | import new files from the storage folders (moved/renamed files keep their pieces) |
 | `studio_media_list` | list files (filters: words, source, kind, unmarked only) |
 | `studio_media` | one file: info, pieces, scene changes, optionally the transcript |
-| `studio_search` | find pieces (all words must match; filters ship/place/action/source/patch/quality/HUD/sound/status); also where the words are spoken in transcripts |
+| `studio_search` | find shots/pieces: by meaning (what they look like, image fingerprints) + words; filters ship/place/action/source/patch/quality/HUD/sound/status; checked before automatic; also where the words are spoken |
 | `studio_piece` | one piece in detail incl. file path |
 | `studio_suggest_piece` | propose a piece (saved as suggested) |
 | `studio_frames` | contact sheet of a piece or time range (returns the image) |
@@ -42,9 +42,20 @@ new pieces that stay **suggested** until he accepts them in the app.
 | `studio_detect_scenes` | scene changes (good start/end points) |
 | `studio_vocabulary` | names already used per field, most used first |
 | `studio_open` | open the app at a file/time/piece for Dragon Ace |
+| `studio_analyze_status` | automatic shots: analyzer running, videos done/open/failed, shots per type and status, log |
+| `studio_analyze_start` | start the analyzer in its own background process (cuts, fingerprints, types, transcripts, AI descriptions) |
+| `studio_analyze_stop` | stop it after the current video |
+| `studio_analyze_again` | queue failed videos or one video again (its automatic shots are redone, checked pieces stay) |
 | `cig_status` | CIG sync progress per category, running or not, free space, last log lines |
 | `cig_sync_start` | start the CIG sync in its own background process (list → ship pictures/Fankit → all new videos) |
 | `cig_sync_stop` | stop the sync after the current video |
+
+## Automatic shots
+
+The analyzer cuts every video into shots (status `auto`), fingerprints them (SigLIP worker `tools/Studio/ai`, GPU), sorts out
+talking heads/titles/slides, takes YouTube subtitles or Whisper, and describes gameplay shots with Qwen2.5-VL (Ollama).
+Copilot finds them with `studio_search` (by meaning by default); Dragon Ace checks them in the app (Check shots).
+Command line: `dotnet Studio.Mcp.dll analyze [--max N] [--once]`. Details: Romulans `docs/studio.md` "Automatic shots".
 
 ## CIG sync
 

@@ -72,7 +72,7 @@ public sealed class StudioTools(StudioServices s)
     }
 
     [McpServerTool(Name = "studio_search")]
-    [Description("Find marked pieces for a video: all words must match title, description, tags, ships, place, action, mood, notes or the source video. Filters narrow it down. Accepted pieces first (best quality, least used). Also lists where the words are spoken in transcripts (moments nobody marked yet).")]
+    [Description("Find shots/pieces for a video. Describe what you need in plain English (\"ship landing on a snowy moon at sunset\"): by default shots are also found by what they LOOK like (image fingerprints of every automatic shot), plus word matches in title, description, tags, ships, place, action, mood, notes or the source video. Ranking: closeness + word match, checked pieces before automatic ones (status auto = cut and described by the analyzer, not checked yet). Talking heads, title cards and dev-tool shots are left out unless all_kinds=true. Also lists where the words are spoken in transcripts.")]
     public async Task<string> Search(
         string? query = null,
         [Description("own | cig | other")] string? source = null,
@@ -82,20 +82,23 @@ public sealed class StudioTools(StudioServices s)
         [Description("1–5")] int? min_quality = null,
         [Description("true = HUD visible, false = clean")] bool? hud = null,
         [Description("true = original sound usable")] bool? sound = null,
-        [Description("accepted | suggested | rejected (default: accepted + suggested)")] string? status = null,
+        [Description("accepted | suggested | auto | rejected (default: all but rejected)")] string? status = null,
         double? min_sec = null, double? max_sec = null,
-        int limit = 40, bool include_spoken = true, CancellationToken ct = default)
+        int limit = 40, bool include_spoken = true,
+        [Description("Also search by what shots look like (default true).")] bool meaning = true,
+        [Description("Include talking heads, title cards, dev tools/slides.")] bool all_kinds = false,
+        CancellationToken ct = default)
     {
         var q = new SegmentQuery
         {
             Text = query, Source = ParseSource(source), Ship = ship, Place = place, Action = action, Patch = patch, Mood = mood,
-            MinQuality = min_quality, Hud = hud, Sound = sound, MinSec = min_sec, MaxSec = max_sec, Limit = limit,
-            Status = status?.ToLowerInvariant() switch { "accepted" => SegmentStatus.Accepted, "suggested" => SegmentStatus.Suggested, "rejected" => SegmentStatus.Rejected, _ => null },
+            MinQuality = min_quality, Hud = hud, Sound = sound, MinSec = min_sec, MaxSec = max_sec, Limit = limit, Meaning = meaning, AllKinds = all_kinds,
+            Status = status?.ToLowerInvariant() switch { "accepted" => SegmentStatus.Accepted, "suggested" => SegmentStatus.Suggested, "rejected" => SegmentStatus.Rejected, "auto" => SegmentStatus.Auto, _ => null },
         };
         var hits = await s.Library.SearchAsync(q, ct);
         var sb = new StringBuilder();
         sb.AppendLine(hits.Count == 0 ? "No marked pieces match." : $"{hits.Count} piece(s):");
-        foreach (var h in hits) sb.AppendLine($"  {PieceLine(h.Segment)}  ← #{h.Media.Id} {h.Media.Title} ({SourceName(h.Media.Source)})");
+        foreach (var h in hits) sb.AppendLine($"  {PieceLine(h.Segment)}{(h.Similarity is { } sim ? $" ~{sim:0.00}" : "")}  ← #{h.Media.Id} {h.Media.Title} ({SourceName(h.Media.Source)})");
         if (include_spoken && !string.IsNullOrWhiteSpace(query))
         {
             var spoken = await s.Library.SearchTranscriptsAsync(query, 30, ct);
@@ -246,7 +249,8 @@ public sealed class StudioTools(StudioServices s)
     {
         var f = new[]
         {
-            p.Ships, p.Place, p.Action, p.Mood, p.Patch, p.Quality is { } q ? $"q{q}" : null,
+            p.Kind is ShotKind.Talking or ShotKind.Title or ShotKind.Dev ? p.Kind.ToString().ToLowerInvariant() : null,
+            p.Ships, p.Place, p.Action, p.Mood, p.Patch, p.Quality is { } q ? $"q{q}" : null, p.Score is { } sc && p.Status == SegmentStatus.Auto ? $"auto-score {sc:0.00}" : null,
             p.HudVisible switch { true => "HUD", false => "no HUD", _ => null }, p.SoundUsable switch { true => "sound ok", false => "no sound", _ => null },
         }.Where(x => !string.IsNullOrWhiteSpace(x)).ToList();
         return f.Count == 0 ? "" : " — " + string.Join(" · ", f);

@@ -44,11 +44,8 @@ public sealed class CigTools(StudioServices s)
         [Description("Skip ship pictures and Fankit.")] bool no_images = false)
     {
         if (CigRunner.IsRunning()) return "CIG sync is already running; see cig_status.";
-        var dll = typeof(CigTools).Assembly.Location;
-        var args = $"\"{dll}\" cig-sync" + (max is { } m ? $" --max {m}" : "") + (no_images ? " --no-images" : "");
-        var psi = new ProcessStartInfo("dotnet", args) { UseShellExecute = true, WindowStyle = ProcessWindowStyle.Hidden, WorkingDirectory = Path.GetDirectoryName(dll)! };
-        var p = Process.Start(psi) ?? throw new InvalidOperationException("Could not start the CIG sync.");
-        return $"CIG sync started (pid {p.Id}). Follow it with cig_status; log: {s.Cig.LogFile}";
+        var p = RunnerLauncher.Start(s.Settings, "cig-sync", (max is { } m ? $"--max {m}" : "") + (no_images ? " --no-images" : ""));
+        return $"CIG sync started (pid {p}). Follow it with cig_status; log: {s.Cig.LogFile}";
     }
 
     [McpServerTool(Name = "cig_sync_stop")]
