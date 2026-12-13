@@ -7,6 +7,7 @@
     <Project Path="src/HomeAssistant.Mcp/HomeAssistant.Mcp.csproj" />
     <Project Path="src/Mail.Mcp/Mail.Mcp.csproj" />
     <Project Path="src/Mcp.Common/Mcp.Common.csproj" />
+    <Project Path="src/Music.Mcp/Music.Mcp.csproj" />
     <Project Path="src/Obs.Mcp/Obs.Mcp.csproj" />
     <Project Path="src/Synology.Mcp/Synology.Mcp.csproj" />
     <Project Path="src/Tasmota.Mcp/Tasmota.Mcp.csproj" />

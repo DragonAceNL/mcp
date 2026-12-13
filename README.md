@@ -18,6 +18,7 @@ well-factored foundation instead of six copy-pasted transports.
 | Home Assistant | HTTP (REST `/api`) | home automation state/services (7 tools) | [src/HomeAssistant.Mcp](src/HomeAssistant.Mcp) |
 | YouTube | HTTPS (YouTube Data v3 + Analytics v2, OAuth) | channel: videos, uploads, captions, playlists, comments, analytics, live + chat (44 tools) | [src/YouTube.Mcp](src/YouTube.Mcp) |
 | OBS | WebSocket (obs-websocket v5) + ffmpeg + Whisper | record/replay/markers in OBS, clip analysis + editing (Shorts, jump cuts, captions, thumbnails), local transcription, YouTube upload (36 tools) | [src/Obs.Mcp](src/Obs.Mcp) |
+| Music | SQL Server + local collector + browser extension | Uppbeat music/sound-effect library filled while browsing: search, ★, downloads, credits, use per video (10 tools) | [src/Music.Mcp](src/Music.Mcp) |
 
 Each server is a standalone stdio executable configured entirely through
 environment variables — the **same names** as the original TS servers, so the
@@ -50,6 +51,7 @@ src/
   XiongMai.Mcp/    Tasmota.Mcp/  HomeAssistant.Mcp/
   YouTube.Mcp/               # Google APIs; one-time `YouTube.Mcp auth` browser sign-in
   Obs.Mcp/                   # OBS websocket v5 client + ffmpeg editing + Whisper; uploads via YouTube.Mcp's sign-in
+  Music.Mcp/                 # Uppbeat media library (SQL Server) + localhost collector + Edge extension
 tests/
   Mcp.Validate/              # live-validation harness (launches a server, lists/calls tools)
 ```

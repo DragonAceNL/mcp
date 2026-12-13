@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>Music.Mcp</AssemblyName>
+    <RootNamespace>Music.Mcp</RootNamespace>
+    <!-- Microsoft.Data.SqlClient requires ICU globalization; override the repo-wide invariant mode. -->
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="ModelContextProtocol" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+    <PackageReference Include="Microsoft.Data.SqlClient" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Mcp.Common\Mcp.Common.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="browser-extension\**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

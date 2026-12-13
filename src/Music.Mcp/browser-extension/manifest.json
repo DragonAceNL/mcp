@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "Romulans Uppbeat collector",
+  "version": "0.1.0",
+  "description": "Saves the Uppbeat tracks and sound effects you look at into the Romulans media library (local Music.Mcp). Reads only what the page shows; never downloads.",
+  "permissions": ["storage", "alarms"],
+  "host_permissions": ["http://localhost:8766/*"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": ["https://uppbeat.io/*"],
+      "js": ["uppbeat-extract.js", "content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": { "default_title": "Romulans Uppbeat collector" }
+}
