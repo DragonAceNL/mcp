@@ -95,6 +95,25 @@ public sealed class AnalyzeTools(StudioServices s)
         return "Stop requested.";
     }
 
+    [McpServerTool(Name = "studio_redescribe")]
+    [Description("Describe automatic shots again with the current method (more frames from the video, Star Citizen terms, on-screen text, the old description as a hint) — e.g. when a description misses key details. Checked shots are never changed. Shows old and new.")]
+    public async Task<string> Redescribe([Description("Comma-separated shot (segment) ids, max 30.")] string ids, CancellationToken ct = default)
+    {
+        var list = ids.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(int.Parse).Take(30).ToList();
+        var before = new Dictionary<int, string>();
+        await using (var c = s.Db())
+            foreach (var x in await c.Segments.Where(x => list.Contains(x.Id)).ToListAsync(ct)) before[x.Id] = $"{x.Title} | {x.Description}";
+        var ships = await ShipNames.LoadAsync(s.Settings, ct);
+        var log = new List<string>();
+        var n = await s.Analyzer.RedescribeAsync(list.Count, ships, log.Add, ct, list);
+        var sb = new StringBuilder($"{n} of {list.Count} described again.\n");
+        await using (var c = s.Db())
+            foreach (var x in await c.Segments.Where(x => list.Contains(x.Id)).OrderBy(x => x.Id).ToListAsync(ct))
+                sb.AppendLine($"#{x.Id} [{x.Status}]\n  before: {before.GetValueOrDefault(x.Id)}\n  now:    {x.Title} | {x.Description} | tags: {x.Tags}");
+        foreach (var l in log) sb.AppendLine(l);
+        return sb.ToString().TrimEnd();
+    }
+
     [McpServerTool(Name = "studio_analyze_again")]
     [Description("Put videos back in the analyzer's queue (failed ones, or one video by id, e.g. after a better model). Its automatic shots are redone; checked pieces stay.")]
     public async Task<string> Again(int? media_id = null, bool failed = false, CancellationToken ct = default)

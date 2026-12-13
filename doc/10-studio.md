@@ -25,7 +25,7 @@ new pieces that stay **suggested** until he accepts them in the app.
 | `STUDIO_DB_CONNECTION` | `Server=DRAGON-DB;Database=ROMULANSMEDIA;Integrated Security=true;TrustServerCertificate=true` | database |
 | `STUDIO_DATA_DIR` | `%LOCALAPPDATA%\RomulansStudio` | thumbnails, exports, renders |
 
-## Tools (26)
+## Tools (27)
 
 | Tool | What |
 |------|------|
@@ -51,6 +51,7 @@ new pieces that stay **suggested** until he accepts them in the app.
 | `studio_analyze_status` | automatic shots: analyzer running, videos done/open/failed, shots per type and status, log |
 | `studio_analyze_start` | start the analyzer in its own background process (cuts, fingerprints, types, transcripts, AI descriptions) |
 | `studio_analyze_stop` | stop it after the current video |
+| `studio_redescribe` | describe given shots again with the current method (more frames, game terms, on-screen text); shows old and new |
 | `studio_analyze_again` | queue failed videos or one video again (its automatic shots are redone, checked pieces stay) |
 | `cig_status` | CIG sync progress per category, running or not, free space, last log lines |
 | `cig_sync_start` | start the CIG sync in its own background process (list → ship pictures/Fankit → all new videos) |
