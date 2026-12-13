@@ -26,6 +26,14 @@ Uppbeat has no public API yet (register interest at uppbeat.io/api) and blocks s
 * Page context becomes tags too: category path (`sci fi`, `superhero`), collection, search words, filters
   (`moderate`).
 
+## Licence in short (Uppbeat Basic License, Creator plan; checked 2026-12-13)
+
+Music and sound effects: videos, audio, online games/applications; on YouTube & co, our own websites and web apps/games
+we publish ourselves. One download per piece of material. Never: redistribute the raw files, paid ads, TV/radio/cinema/
+VOD, work for others, Content ID claims, **AI training on the files or their metadata** (this library only searches the
+metadata). Full rules and how we apply them: Romulans `.github/skills/video-production/SKILL.md` "Uppbeat licence".
+`music_use` also records site tools that use a sound (name the tool as the "video").
+
 ## Configuration (env)
 
 | Var | Default | Meaning |
