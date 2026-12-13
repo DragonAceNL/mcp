@@ -94,11 +94,8 @@ public sealed class MusicTools(MediaStore store, MusicSettings settings)
     public async Task<string> Use(string id_or_url, string video, string? notes = null, CancellationToken ct = default)
     {
         var a = await store.GetAsync(id_or_url, ct) ?? throw new McpException($"Not in the library: {id_or_url}");
-        // Uppbeat Basic License 4.1 / 6.1.1: one download = one piece of material. Reuse needs a new download.
-        var earlier = (await store.UsesAsync(null, ct)).Where(u => u.Asset.Id == a.Id && u.Video != video).Select(u => u.Video).Distinct().ToList();
         await store.AddUseAsync(a.Id, video, notes, ct);
-        return $"#{a.Id} {a.Title} recorded as used in \"{video}\"." + (a.CreditText is null ? " Credit text is still missing (music_set credit=…)." : "")
-            + (earlier.Count > 0 ? $"\nWARNING: already used in {string.Join(", ", earlier.Select(v => $"\"{v}\""))}. Uppbeat licenses one download per video: download it again for this video (and use that download's credit)." : "");
+        return $"#{a.Id} {a.Title} recorded as used in \"{video}\"." + (a.CreditText is null ? " Credit text is still missing (music_set credit=…)." : "");
     }
 
     [McpServerTool(Name = "music_credits")]
