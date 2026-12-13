@@ -12,6 +12,7 @@
     <Project Path="src/Tomato.Mcp/Tomato.Mcp.csproj" />
     <Project Path="src/Windows.Mcp/Windows.Mcp.csproj" />
     <Project Path="src/XiongMai.Mcp/XiongMai.Mcp.csproj" />
+    <Project Path="src/YouTube.Mcp/YouTube.Mcp.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Mcp.Validate/Mcp.Validate.csproj" />

@@ -16,6 +16,7 @@ well-factored foundation instead of six copy-pasted transports.
 | XiongMai DVR | TCP (DVRIP) + Telnet | analog CCTV DVR + owner recovery (13 tools) | [src/XiongMai.Mcp](src/XiongMai.Mcp) |
 | Tasmota | HTTP (`/cm`) | smart plugs/switches + subnet discovery (7 tools) | [src/Tasmota.Mcp](src/Tasmota.Mcp) |
 | Home Assistant | HTTP (REST `/api`) | home automation state/services (7 tools) | [src/HomeAssistant.Mcp](src/HomeAssistant.Mcp) |
+| YouTube | HTTPS (YouTube Data v3 + Analytics v2, OAuth) | channel: videos, uploads, captions, playlists, comments, analytics, live + chat (39 tools) | [src/YouTube.Mcp](src/YouTube.Mcp) |
 
 Each server is a standalone stdio executable configured entirely through
 environment variables — the **same names** as the original TS servers, so the
@@ -34,7 +35,7 @@ dotnet build -c Release
 ```
 
 Requires the .NET 10 SDK. Packages: `ModelContextProtocol`, `SSH.NET`,
-`Microsoft.Extensions.Hosting` (central versions in `Directory.Packages.props`).
+`Microsoft.Extensions.Hosting`, `Google.Apis.*` (YouTube) (central versions in `Directory.Packages.props`).
 
 ## Project layout
 
@@ -45,6 +46,7 @@ src/
   Mcp.Common/                # shared: EnvConfig, SshCommandSession, JsonHttpClient, Validate, McpHost
   EdgeRouter.Mcp/  Tomato.Mcp/  Synology.Mcp/
   XiongMai.Mcp/    Tasmota.Mcp/  HomeAssistant.Mcp/
+  YouTube.Mcp/               # Google APIs; one-time `YouTube.Mcp auth` browser sign-in
 tests/
   Mcp.Validate/              # live-validation harness (launches a server, lists/calls tools)
 ```
