@@ -25,7 +25,7 @@ new pieces that stay **suggested** until he accepts them in the app.
 | `STUDIO_DB_CONNECTION` | `Server=DRAGON-DB;Database=ROMULANSMEDIA;Integrated Security=true;TrustServerCertificate=true` | database |
 | `STUDIO_DATA_DIR` | `%LOCALAPPDATA%\RomulansStudio` | thumbnails, exports, renders |
 
-## Tools (13)
+## Tools (16)
 
 | Tool | What |
 |------|------|
@@ -42,3 +42,12 @@ new pieces that stay **suggested** until he accepts them in the app.
 | `studio_detect_scenes` | scene changes (good start/end points) |
 | `studio_vocabulary` | names already used per field, most used first |
 | `studio_open` | open the app at a file/time/piece for Dragon Ace |
+| `cig_status` | CIG sync progress per category, running or not, free space, last log lines |
+| `cig_sync_start` | start the CIG sync in its own background process (list → ship pictures/Fankit → all new videos) |
+| `cig_sync_stop` | stop the sync after the current video |
+
+## CIG sync
+
+Copy of CIG's YouTube channel + RSI ship pictures + Fankit into the CIG storage folders (`\\Dragon-nas\cig1`, `cig2`),
+quality per category, resumable (table `studio.CigVideos`). Command line: `dotnet Studio.Mcp.dll cig-sync [--max N]
+[--no-list] [--no-images]`. Needs `yt-dlp` and `deno` (winget). Details: Romulans `docs/studio.md` "CIG sync".

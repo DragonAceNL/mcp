@@ -5,6 +5,12 @@ using Romulans.Studio;
 using Studio.Mcp;
 
 var services = StudioServices.FromEnvironment();
+if (args.Length > 0 && args[0] == "cig-sync")
+{
+    using var cts = new CancellationTokenSource();
+    Console.CancelKeyPress += (_, e) => { e.Cancel = true; cts.Cancel(); };
+    return await Romulans.Studio.Media.CigRunner.RunAsync(services, args[1..], cts.Token);
+}
 try { await services.MigrateAsync(); }
 catch (Exception e) { Console.Error.WriteLine($"studio: database not ready: {e.Message}"); }
 
@@ -13,6 +19,8 @@ builder.Services.AddSingleton(services);
 builder.Services
     .AddMcpServer(o => o.ServerInfo = new() { Name = "studio-mcp", Version = "0.1.0" })
     .WithStdioServerTransport()
-    .WithTools<StudioTools>();
+    .WithTools<StudioTools>()
+    .WithTools<CigTools>();
 
 await builder.Build().RunAsync();
+return 0;
