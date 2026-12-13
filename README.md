@@ -16,7 +16,7 @@ well-factored foundation instead of six copy-pasted transports.
 | XiongMai DVR | TCP (DVRIP) + Telnet | analog CCTV DVR + owner recovery (13 tools) | [src/XiongMai.Mcp](src/XiongMai.Mcp) |
 | Tasmota | HTTP (`/cm`) | smart plugs/switches + subnet discovery (7 tools) | [src/Tasmota.Mcp](src/Tasmota.Mcp) |
 | Home Assistant | HTTP (REST `/api`) | home automation state/services (7 tools) | [src/HomeAssistant.Mcp](src/HomeAssistant.Mcp) |
-| YouTube | HTTPS (YouTube Data v3 + Analytics v2, OAuth) | channel: videos, uploads, captions, playlists, comments, analytics, live + chat (39 tools) | [src/YouTube.Mcp](src/YouTube.Mcp) |
+| YouTube | HTTPS (YouTube Data v3 + Analytics v2, OAuth) | channel: videos, uploads, captions, playlists, comments, analytics, live + chat (44 tools) | [src/YouTube.Mcp](src/YouTube.Mcp) |
 | OBS | WebSocket (obs-websocket v5) + ffmpeg + Whisper | record/replay/markers in OBS, clip analysis + editing (Shorts, jump cuts, captions, thumbnails), local transcription, YouTube upload (36 tools) | [src/Obs.Mcp](src/Obs.Mcp) |
 
 Each server is a standalone stdio executable configured entirely through

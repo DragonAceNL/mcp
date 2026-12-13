@@ -17,7 +17,7 @@ inconsistencies with the rewrite's decision for each.
 | 4 | XiongMai DVR | TCP (DVRIP) + Telnet | 13 | [04-xiongmai-dvr.md](04-xiongmai-dvr.md) |
 | 5 | Tasmota | HTTP (`/cm`) | 7 | [05-tasmota.md](05-tasmota.md) |
 | 6 | Home Assistant | HTTP (REST `/api`) | 7 | [06-homeassistant.md](06-homeassistant.md) |
-| 7 | YouTube | HTTPS (Google APIs, OAuth) | 39 | [07-youtube.md](07-youtube.md) |
+| 7 | YouTube | HTTPS (Google APIs, OAuth) | 44 | [07-youtube.md](07-youtube.md) |
 | 8 | OBS | WebSocket (obs-websocket v5) + ffmpeg + Whisper | 36 | [08-obs.md](08-obs.md) |
 
 - [90-inconsistencies.md](90-inconsistencies.md) — consolidated list of every

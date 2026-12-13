@@ -48,15 +48,15 @@ with a hint.
 - Videos uploaded by an **unaudited** API project are locked to *private*;
   publish them in YouTube Studio, or request the YouTube API audit.
 - Custom thumbnails need a phone-verified channel.
-- Not available in the API: community posts, pinning comments, end screens,
+- Not available in the API: channel name/handle, profile picture, channel links, home page layout, community posts, pinning comments, end screens,
   cards, monetisation and copyright settings.
 - Live tools need live streaming enabled on the channel.
 
-## Tool surface (39 tools)
+## Tool surface (44 tools)
 
 | Area | Tools |
 |------|-------|
-| Channel | `yt_check`, `yt_list_categories` |
+| Channel | `yt_check`, `yt_get_channel`, `yt_update_channel {description?, keywords?, country?, default_language?, trailer_video_id?}`, `yt_set_banner`, `yt_set_watermark {timing?}`, `yt_remove_watermark`, `yt_list_categories` |
 | Videos | `yt_list_videos {max?, title_contains?}`, `yt_get_video`, `yt_update_video {title?, description?, tags?, category_id?, privacy?, publish_at?, made_for_kids?, …}`, `yt_upload_video {file_path, title, …}` (resumable, MCP progress notifications), `yt_set_thumbnail`, `yt_delete_video {confirm}` |
 | Captions | `yt_list_captions`, `yt_upload_caption` (new track or replace `caption_id`), `yt_download_caption {format?, translate_to?, save_to?}`, `yt_delete_caption {confirm}` |
 | Playlists | `yt_list_playlists`, `yt_create_playlist`, `yt_update_playlist`, `yt_delete_playlist {confirm}`, `yt_list_playlist_items`, `yt_add_to_playlist`, `yt_move_playlist_item`, `yt_remove_from_playlist` |
