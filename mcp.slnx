@@ -9,6 +9,7 @@
     <Project Path="src/Mcp.Common/Mcp.Common.csproj" />
     <Project Path="src/Music.Mcp/Music.Mcp.csproj" />
     <Project Path="src/Obs.Mcp/Obs.Mcp.csproj" />
+    <Project Path="src/Studio.Mcp/Studio.Mcp.csproj" />
     <Project Path="src/Synology.Mcp/Synology.Mcp.csproj" />
     <Project Path="src/Tasmota.Mcp/Tasmota.Mcp.csproj" />
     <Project Path="src/Tomato.Mcp/Tomato.Mcp.csproj" />
@@ -25,4 +26,5 @@
   <Project Path="../playerauctions/src/PlayerAuctions.Playwright/PlayerAuctions.Playwright.csproj" />
   <Project Path="../playerauctions/src/PlayerAuctions.Seeder/PlayerAuctions.Seeder.csproj" />
   <Project Path="../playerauctions/tools/PlayerAuctions.SessionProbe/PlayerAuctions.SessionProbe.csproj" />
+  <Project Path="../Romulans/tools/Studio/Romulans.Studio.Core/Romulans.Studio.Core.csproj" />
 </Solution>

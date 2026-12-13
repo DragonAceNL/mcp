@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>Studio.Mcp</AssemblyName>
+    <RootNamespace>Studio.Mcp</RootNamespace>
+    <!-- Microsoft.Data.SqlClient needs ICU globalization. -->
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="ModelContextProtocol" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Mcp.Common\Mcp.Common.csproj" />
+    <!-- The Romulans Studio core (footage library, database, ffmpeg) lives in the Romulans repo. -->
+    <ProjectReference Include="..\..\..\Romulans\tools\Studio\Romulans.Studio.Core\Romulans.Studio.Core.csproj" />
+  </ItemGroup>
+</Project>

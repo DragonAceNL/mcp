@@ -1,0 +1,44 @@
+# 10 — Studio MCP (Romulans Studio footage library)
+
+Copilot's access to the footage library of **Romulans Studio**, the WPF app in the Romulans repo
+(`tools/Studio`, user guide `docs/studio.md` there). Dragon Ace marks *pieces* (start–end + description) in his
+videos (own recordings, CIG videos, screenshots); Copilot searches them to pick shots for a video, and can propose
+new pieces that stay **suggested** until he accepts them in the app.
+
+- Server name: `studio-mcp`. Project: [`src/Studio.Mcp`](../src/Studio.Mcp); it references
+  `Romulans/tools/Studio/Romulans.Studio.Core` (same library code as the app, so both always agree).
+- Storage: SQL Server database `ROMULANSMEDIA`, schema `studio` (migrations run by the app or the first tool call).
+  Media files stay where they are (storage folders, default `E:\RomulansMedia`); thumbnails, exports and the Whisper
+  model live in `%LOCALAPPDATA%\RomulansStudio` (Whisper model shared with Obs.Mcp in `%LOCALAPPDATA%\obs-mcp\whisper`).
+- Needs `ffmpeg`/`ffprobe` (`winget install Gyan.FFmpeg`).
+
+## Rules for Copilot
+
+* Only Dragon Ace accepts or rejects pieces; Copilot only **suggests** (`studio_suggest_piece`).
+* Use existing names (`studio_vocabulary`) for ships, places and actions, so search keeps working.
+* Pick start/end on scene changes or transcript lines, and look at the frames (`studio_frames`) before suggesting.
+
+## Configuration (env)
+
+| Var | Default | Meaning |
+|-----|---------|---------|
+| `STUDIO_DB_CONNECTION` | `Server=DRAGON-DB;Database=ROMULANSMEDIA;Integrated Security=true;TrustServerCertificate=true` | database |
+| `STUDIO_DATA_DIR` | `%LOCALAPPDATA%\RomulansStudio` | thumbnails, exports, renders |
+
+## Tools (13)
+
+| Tool | What |
+|------|------|
+| `studio_stats` | overview: storage folders, files per kind/source, pieces, transcripts/scene detection done |
+| `studio_scan` | import new files from the storage folders (moved/renamed files keep their pieces) |
+| `studio_media_list` | list files (filters: words, source, kind, unmarked only) |
+| `studio_media` | one file: info, pieces, scene changes, optionally the transcript |
+| `studio_search` | find pieces (all words must match; filters ship/place/action/source/patch/quality/HUD/sound/status); also where the words are spoken in transcripts |
+| `studio_piece` | one piece in detail incl. file path |
+| `studio_suggest_piece` | propose a piece (saved as suggested) |
+| `studio_frames` | contact sheet of a piece or time range (returns the image) |
+| `studio_export_piece` | cut a piece to MP4 (H.264/AAC) |
+| `studio_transcribe` | Whisper transcript on this PC |
+| `studio_detect_scenes` | scene changes (good start/end points) |
+| `studio_vocabulary` | names already used per field, most used first |
+| `studio_open` | open the app at a file/time/piece for Dragon Ace |
