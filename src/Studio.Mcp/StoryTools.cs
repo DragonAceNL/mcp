@@ -70,6 +70,7 @@ public sealed class StoryTools(StudioServices s)
         [Description("Search candidates with these words instead of the scene's visual.")] string? query = null,
         [Description("Segment id: candidates that look like this shot.")] int? more_like = null,
         bool? record_myself = null, string? add_after_visual = null, string? add_after_narration = null, bool delete = false,
+        [Description("Search the candidates again with the scene's own visual (e.g. after more videos were analysed).")] bool refresh = false,
         [Description("How many candidates (default 10).")] int count = Storyboard.DefaultCandidates, CancellationToken ct = default)
     {
         try
@@ -78,7 +79,7 @@ public sealed class StoryTools(StudioServices s)
             if (visual is not null || narration is not null || seconds is not null || notes is not null || record_myself is not null)
                 await s.Story.UpdateSceneAsync(scene_id, visual, narration, seconds, notes, record_myself, ct);
             if (more_like is { } like) await s.Story.MoreLikeAsync(scene_id, like, count, ct);
-            else if (query is not null || visual is not null || count != Storyboard.DefaultCandidates) await s.Story.FindCandidatesAsync(scene_id, query, count, ct);
+            else if (refresh || query is not null || visual is not null || count != Storyboard.DefaultCandidates) await s.Story.FindCandidatesAsync(scene_id, query, count, ct);
             int projectId;
             await using (var c = s.Db()) projectId = (await c.StoryScenes.FindAsync([scene_id], ct))?.ProjectId ?? throw new McpException($"No scene {scene_id}.");
             if (add_after_visual is not null)
