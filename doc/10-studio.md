@@ -25,7 +25,7 @@ new pieces that stay **suggested** until he accepts them in the app.
 | `STUDIO_DB_CONNECTION` | `Server=DRAGON-DB;Database=ROMULANSMEDIA;Integrated Security=true;TrustServerCertificate=true` | database |
 | `STUDIO_DATA_DIR` | `%LOCALAPPDATA%\RomulansStudio` | thumbnails, exports, renders |
 
-## Tools (22)
+## Tools (26)
 
 | Tool | What |
 |------|------|
@@ -42,6 +42,10 @@ new pieces that stay **suggested** until he accepts them in the app.
 | `studio_detect_scenes` | scene changes (good start/end points) |
 | `studio_vocabulary` | names already used per field, most used first |
 | `studio_open` | open the app at a file/time/piece for Dragon Ace |
+| `studio_story_create` | new video storyboard: title, series, scenes (what is said + what should be seen); ~10 candidate shots per scene |
+| `studio_story` | a storyboard with scenes, chosen shots and candidates (or the list of videos) |
+| `studio_story_scene` | change a scene, other candidates (other words / more like a shot), add/delete scenes, "record myself" |
+| `studio_story_open` | open the storyboard in the app for Dragon Ace to choose |
 | `studio_auto_status` | the automation (scheduled task: analyzer always, CIG sync daily): running, paused and why, hours, check time |
 | `studio_auto_settings` | pause/resume by hand, allowed hours, daily CIG check time, programs that pause it (default StarCitizen) |
 | `studio_analyze_status` | automatic shots: analyzer running, videos done/open/failed, shots per type and status, log |

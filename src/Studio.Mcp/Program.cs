@@ -33,7 +33,8 @@ builder.Services
     .WithStdioServerTransport()
     .WithTools<StudioTools>()
     .WithTools<CigTools>()
-    .WithTools<AnalyzeTools>();
+    .WithTools<AnalyzeTools>()
+    .WithTools<StoryTools>();
 
 await builder.Build().RunAsync();
 return 0;

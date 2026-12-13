@@ -230,6 +230,8 @@ public sealed class StudioTools(StudioServices s)
         return $"Opened Romulans Studio at #{media_id}.";
     }
 
+    public static string AppExe() => FindApp() ?? throw new McpException("Romulans Studio is not built (tools\\Studio\\Romulans.Studio).");
+
     private static string? FindApp()
     {
         var env = Environment.GetEnvironmentVariable("STUDIO_APP");
