@@ -79,4 +79,4 @@ audio tracks, silences, a loud burst, a marker; TTS speech): every tool returned
 mark → stop → `.markers.json`, replay buffer save, and Whisper (Vulkan) transcripts checked. Visual
 checks of Short layouts, captions, text, overlay and thumbnail. Found and fixed during testing:
 `StartRecord`/`StopRecord` return before the output changes state (a mark or restart right after
-failed) — start/stop now wait for it.
+failed) — start/stop now wait for it. With Hybrid MP4, `GetRecordStatus.outputActive` stays false for the first seconds of a recording; `obs_record stop` therefore calls `StopRecord` directly (501 = not recording) and `status` trusts the start event.

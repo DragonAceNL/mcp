@@ -56,8 +56,9 @@ public sealed class ObsTools(ObsClient obs, MarkerStore markers)
                 for (var i = 0; i < 8 && markers.CurrentRecording is null; i++) await Task.Delay(250, ct);
                 return $"Recording started{(markers.CurrentRecording is { } path ? " → " + path : "")}.";
             case "stop":
-                if (!B(await obs.RequestAsync("GetRecordStatus", null, ct), "outputActive")) return "Not recording.";
-                var r = await obs.RequestAsync("StopRecord", null, ct);
+                JsonElement r;
+                try { r = await obs.RequestAsync("StopRecord", null, ct); }
+                catch (McpException e) when (e.Message.Contains("(code 501)", StringComparison.Ordinal)) { return "Not recording."; }
                 await WaitActiveAsync("GetRecordStatus", false, ct);
                 return $"Recording stopped: {S(r, "outputPath")}";
             case "toggle":
@@ -68,6 +69,8 @@ public sealed class ObsTools(ObsClient obs, MarkerStore markers)
             case "split": await obs.RequestAsync("SplitRecordFile", null, ct); return "Recording split into a new file.";
             case "status":
                 var s = await obs.RequestAsync("GetRecordStatus", null, ct);
+                // Hybrid MP4 reports outputActive=false for the first seconds of a recording; the start event is authoritative.
+                if (!B(s, "outputActive") && markers.CurrentRecording is { } starting) return $"Recording starting → {starting}";
                 return B(s, "outputActive")
                     ? $"Recording {(B(s, "outputPaused") ? "paused" : "running")} {S(s, "outputTimecode")}, {D(s, "outputBytes") / 1048576:0} MB{(markers.CurrentRecording is { } c ? " → " + c : "")}"
                     : "Not recording.";
