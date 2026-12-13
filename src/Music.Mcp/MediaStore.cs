@@ -41,6 +41,7 @@ public sealed record SearchFilter
     public bool WithPreviewOnly { get; init; }
     public string Sort { get; init; } = "best";
     public int Limit { get; init; } = 30;
+    public int Offset { get; init; }
 }
 
 /// <summary>The media library in SQL Server: everything we looked at on Uppbeat, what we liked, downloaded and used.</summary>
@@ -174,7 +175,10 @@ public sealed class MediaStore(MusicSettings settings)
         return (added, updated);
     }
 
-    public async Task<List<Asset>> SearchAsync(SearchFilter f, CancellationToken ct)
+    public async Task<List<Asset>> SearchAsync(SearchFilter f, CancellationToken ct) => (await SearchCountAsync(f, ct)).Items;
+
+    /// <summary>One page of results plus how many match in total.</summary>
+    public async Task<(List<Asset> Items, int Total)> SearchCountAsync(SearchFilter f, CancellationToken ct)
     {
         var where = new List<string>();
         var p = new Dictionary<string, object>();
@@ -201,9 +205,12 @@ public sealed class MediaStore(MusicSettings settings)
             "title" => "a.Title",
             _ => "a.Liked DESC, ISNULL(a.Rating,0) DESC, CASE WHEN a.DownloadedFile IS NULL THEN 0 ELSE 1 END DESC, a.PlayCount DESC, a.LastSeenUtc DESC",
         };
-        p["@limit"] = Math.Clamp(f.Limit, 1, 500);
-        var sql = $"SELECT TOP (@limit) {Columns} FROM dbo.Assets a {(where.Count > 0 ? "WHERE " + string.Join(" AND ", where) : "")} ORDER BY {order}";
-        return await QueryAsync(sql, p, ct);
+        var filter = where.Count > 0 ? "WHERE " + string.Join(" AND ", where) : "";
+        var total = await ScalarAsync($"SELECT COUNT(*) FROM dbo.Assets a {filter}", p, ct);
+        p["@limit"] = Math.Clamp(f.Limit, 1, 1000);
+        p["@offset"] = Math.Max(0, f.Offset);
+        var sql = $"SELECT {Columns} FROM dbo.Assets a {filter} ORDER BY {order}, a.Id OFFSET @offset ROWS FETCH NEXT @limit ROWS ONLY";
+        return (await QueryAsync(sql, p, ct), total);
     }
 
     public async Task<Asset?> GetAsync(string idOrKey, CancellationToken ct)
@@ -310,6 +317,15 @@ public sealed class MediaStore(MusicSettings settings)
         await using var r = await cmd.ExecuteReaderAsync(ct);
         while (await r.ReadAsync(ct)) list.Add(Read(r));
         return list;
+    }
+
+    private async Task<int> ScalarAsync(string sql, Dictionary<string, object> p, CancellationToken ct)
+    {
+        await using var c = await OpenAsync(ct);
+        await using var cmd = c.CreateCommand();
+        cmd.CommandText = sql;
+        foreach (var (k, v) in p) cmd.Parameters.AddWithValue(k, v);
+        return Convert.ToInt32(await cmd.ExecuteScalarAsync(ct), CultureInfo.InvariantCulture);
     }
 
     private async Task ExecAsync(string sql, Dictionary<string, object>? p, CancellationToken ct)

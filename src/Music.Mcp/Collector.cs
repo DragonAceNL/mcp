@@ -86,10 +86,11 @@ public sealed class Collector(MediaStore store, MusicSettings settings) : Backgr
                         Query = q["q"], Kind = q["kind"],
                         MinSec = int.TryParse(q["min"], out var mn) ? mn : null, MaxSec = int.TryParse(q["max"], out var mx) ? mx : null,
                         LikedOnly = q["liked"] == "1", DownloadedOnly = q["downloaded"] == "1", UnusedOnly = q["unused"] == "1",
-                        WithPreviewOnly = q["preview"] == "1", Sort = q["sort"] ?? "best", Limit = int.TryParse(q["limit"], out var l) ? l : 200,
+                        WithPreviewOnly = q["preview"] == "1", Sort = q["sort"] ?? "best", Limit = int.TryParse(q["limit"], out var l) ? l : 300,
+                        Offset = int.TryParse(q["offset"], out var o) ? o : 0,
                     };
-                    var items = await store.SearchAsync(filter, ct);
-                    await Send(res, 200, "text/html; charset=utf-8", ListenPage.Render(items, filter, q["title"]));
+                    var (items, total) = await store.SearchCountAsync(filter, ct);
+                    await Send(res, 200, "text/html; charset=utf-8", ListenPage.Render(items, filter, q["title"], total));
                     break;
                 }
                 case ("GET", "/status"):
@@ -123,7 +124,7 @@ public sealed class Collector(MediaStore store, MusicSettings settings) : Backgr
 
 internal static class ListenPage
 {
-    public static string Render(List<Asset> items, SearchFilter f, string? title)
+    public static string Render(List<Asset> items, SearchFilter f, string? title, int total)
     {
         var data = JsonSerializer.Serialize(items.Select(a => new
         {
@@ -135,6 +136,9 @@ internal static class ListenPage
             .Replace("__TITLE__", h(title ?? (string.IsNullOrWhiteSpace(f.Query) ? "Music library" : $"Music library · {f.Query}")))
             .Replace("__Q__", h(f.Query))
             .Replace("__KIND__", h(f.Kind))
+            .Replace("__TOTAL__", total.ToString(System.Globalization.CultureInfo.InvariantCulture))
+            .Replace("__OFFSET__", f.Offset.ToString(System.Globalization.CultureInfo.InvariantCulture))
+            .Replace("__LIMIT__", f.Limit.ToString(System.Globalization.CultureInfo.InvariantCulture))
             .Replace("__DATA__", data);
     }
 
@@ -146,7 +150,7 @@ internal static class ListenPage
 .wrap{max-width:1250px;margin:0 auto;padding:24px 22px 60px}h1{margin:0 0 10px}
 form{position:sticky;top:0;z-index:5;background:#070d18ee;padding:10px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:1px solid var(--line);margin-bottom:14px}
 input,select,button{font:inherit;color:var(--txt);background:#16243b;border:1px solid var(--line);border-radius:8px;padding:7px 11px}button{cursor:pointer}
-.go{background:var(--cyan);color:#04121f;border:0;font-weight:600}.count{color:var(--mut);margin-left:auto}
+.go{background:var(--cyan);color:#04121f;border:0;font-weight:600}.count{color:var(--mut);margin-left:auto}.count a{color:var(--cyan);margin-left:8px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:9px}
 .card{display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--cyan);border-radius:9px;padding:9px 11px}
 .card.sfx{border-left-color:var(--violet)}.card.playing{box-shadow:0 0 0 2px var(--gold)}
@@ -175,7 +179,12 @@ input,select,button{font:inherit;color:var(--txt);background:#16243b;border:1px 
 const V=__DATA__;const params=new URLSearchParams(location.search);
 document.querySelector('[name=kind]').value=params.get('kind')||'';
 for(const k of ['liked','downloaded','unused','preview'])document.querySelector(`[name=${k}]`).checked=params.get(k)==='1';
-document.getElementById('count').textContent=V.length+' items';
+const TOTAL=__TOTAL__,OFF=__OFFSET__,LIM=__LIMIT__;
+const pageLink=o=>{const p=new URLSearchParams(location.search);p.set('offset',o);return '?'+p};
+{const c=document.getElementById('count');c.textContent=TOTAL+' items';
+ if(TOTAL>V.length){c.append(' · showing '+(V.length?OFF+1:0)+'–'+(OFF+V.length));
+  const nav=(label,o)=>{const a=document.createElement('a');a.href=pageLink(o);a.textContent=label;c.append(a)};
+  if(OFF>0)nav('‹ previous',Math.max(0,OFF-LIM));if(OFF+V.length<TOTAL)nav('next ›',OFF+LIM)}}
 const audio=new Audio();let cur=null;
 const post=b=>fetch('/rate',{method:'POST',headers:{'Content-Type':'application/json','X-Collector':'romulans'},body:JSON.stringify(b)});
 const esc=s=>(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
