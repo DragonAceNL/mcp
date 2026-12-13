@@ -25,7 +25,7 @@ new pieces that stay **suggested** until he accepts them in the app.
 | `STUDIO_DB_CONNECTION` | `Server=DRAGON-DB;Database=ROMULANSMEDIA;Integrated Security=true;TrustServerCertificate=true` | database |
 | `STUDIO_DATA_DIR` | `%LOCALAPPDATA%\RomulansStudio` | thumbnails, exports, renders |
 
-## Tools (20)
+## Tools (22)
 
 | Tool | What |
 |------|------|
@@ -42,6 +42,8 @@ new pieces that stay **suggested** until he accepts them in the app.
 | `studio_detect_scenes` | scene changes (good start/end points) |
 | `studio_vocabulary` | names already used per field, most used first |
 | `studio_open` | open the app at a file/time/piece for Dragon Ace |
+| `studio_auto_status` | the automation (scheduled task: analyzer always, CIG sync daily): running, paused and why, hours, check time |
+| `studio_auto_settings` | pause/resume by hand, allowed hours, daily CIG check time, programs that pause it (default StarCitizen) |
 | `studio_analyze_status` | automatic shots: analyzer running, videos done/open/failed, shots per type and status, log |
 | `studio_analyze_start` | start the analyzer in its own background process (cuts, fingerprints, types, transcripts, AI descriptions) |
 | `studio_analyze_stop` | stop it after the current video |
@@ -49,6 +51,12 @@ new pieces that stay **suggested** until he accepts them in the app.
 | `cig_status` | CIG sync progress per category, running or not, free space, last log lines |
 | `cig_sync_start` | start the CIG sync in its own background process (list → ship pictures/Fankit → all new videos) |
 | `cig_sync_stop` | stop the sync after the current video |
+
+## Automation
+
+Windows scheduled task "Romulans Studio automation" (Romulans `tools/Studio/install-automation.ps1`) runs
+`Studio.Mcp.dll auto` at login and hourly: the analyzer all the time (scans every 10 min) and the CIG sync daily. Pauses
+while Star Citizen runs, outside the allowed hours, or by hand. Details: Romulans `docs/studio.md` "Automation".
 
 ## Automatic shots
 

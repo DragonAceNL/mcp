@@ -16,6 +16,40 @@ namespace Studio.Mcp;
 [McpServerToolType]
 public sealed class AnalyzeTools(StudioServices s)
 {
+    [McpServerTool(Name = "studio_auto_status")]
+    [Description("The automation (CIG sync + analyzer running by themselves): running or not, paused and why, allowed hours, daily CIG check time, last log lines.")]
+    public string AutoStatus(int log_lines = 10)
+    {
+        var a = AutomationSettings.Load(s.Settings);
+        var sb = new StringBuilder();
+        sb.AppendLine(AutoRunner.IsRunning() ? "Automation is RUNNING." : "Automation is NOT running (the scheduled task starts it at login and every hour).");
+        sb.AppendLine($"Analyzer {(AnalyzerRunner.IsRunning() ? "running" : "not running")}, CIG sync {(CigRunner.IsRunning() ? "running" : "not running")}.");
+        sb.AppendLine(new PauseGate(s.Settings).Reason() is { } why ? $"PAUSED: {why}." : "Not paused.");
+        sb.AppendLine($"Allowed hours {a.Hours}; pauses while {string.Join(", ", a.PauseWhileRunning)} runs; CIG check daily at {a.CigCheckAt}; paused by hand: {(a.Paused ? "yes" : "no")}.");
+        var log = AutoRunner.LogFile(s.Settings);
+        if (File.Exists(log)) foreach (var l in File.ReadLines(log).TakeLast(Math.Clamp(log_lines, 1, 100))) sb.AppendLine("  " + l);
+        return sb.ToString().TrimEnd();
+    }
+
+    [McpServerTool(Name = "studio_auto_settings")]
+    [Description("Change the automation: pause/resume by hand, allowed hours (\"HH:mm-HH:mm\", may pass midnight; \"00:00-24:00\" = always), the daily CIG check time, and which programs pause it (default StarCitizen). Only what is given changes.")]
+    public string AutoSettings(bool? paused = null, string? hours = null, string? cig_check_at = null,
+        [Description("Comma-separated process names without .exe")] string? pause_while_running = null)
+    {
+        var a = AutomationSettings.Load(s.Settings);
+        a = a with
+        {
+            Paused = paused ?? a.Paused,
+            Hours = hours ?? a.Hours,
+            CigCheckAt = cig_check_at ?? a.CigCheckAt,
+            PauseWhileRunning = pause_while_running is null ? a.PauseWhileRunning
+                : pause_while_running.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(n => n.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? n[..^4] : n).ToList(),
+        };
+        try { a.Save(s.Settings); }
+        catch (InvalidOperationException e) { throw new ModelContextProtocol.McpException(e.Message); }
+        return AutoStatus(3);
+    }
+
     [McpServerTool(Name = "studio_analyze_status")]
     [Description("Automatic shots: is the analyzer running, videos done/open/failed, shots per kind, how many are checked, and the last log lines.")]
     public async Task<string> Status(int log_lines = 15, CancellationToken ct = default)
