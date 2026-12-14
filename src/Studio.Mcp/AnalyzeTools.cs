@@ -25,21 +25,22 @@ public sealed class AnalyzeTools(StudioServices s)
         sb.AppendLine(AutoRunner.IsRunning() ? "Automation is RUNNING." : "Automation is NOT running (the scheduled task starts it at login and every hour).");
         sb.AppendLine($"Analyzer {(AnalyzerRunner.IsRunning() ? "running" : "not running")}, CIG sync {(CigRunner.IsRunning() ? "running" : "not running")}.");
         sb.AppendLine(new PauseGate(s.Settings).Reason() is { } why ? $"PAUSED: {why}." : "Not paused.");
-        sb.AppendLine($"Allowed hours {a.Hours}; pauses while {string.Join(", ", a.PauseWhileRunning)} runs; CIG check daily at {a.CigCheckAt}; paused by hand: {(a.Paused ? "yes" : "no")}.");
+        sb.AppendLine($"Allowed hours {a.Hours}; pauses while {string.Join(", ", a.PauseWhileRunning)} runs; CIG check daily at {a.CigCheckAt}; paused by hand: {(a.Paused ? "yes" : "no")}; AI descriptions: {(a.Describe ? "on" : "off")}.");
         var log = AutoRunner.LogFile(s.Settings);
         if (File.Exists(log)) foreach (var l in File.ReadLines(log).TakeLast(Math.Clamp(log_lines, 1, 100))) sb.AppendLine("  " + l);
         return sb.ToString().TrimEnd();
     }
 
     [McpServerTool(Name = "studio_auto_settings")]
-    [Description("Change the automation: pause/resume by hand, allowed hours (\"HH:mm-HH:mm\", may pass midnight; \"00:00-24:00\" = always), the daily CIG check time, and which programs pause it (default StarCitizen). Only what is given changes.")]
+    [Description("Change the automation: pause/resume by hand, allowed hours (\"HH:mm-HH:mm\", may pass midnight; \"00:00-24:00\" = always), the daily CIG check time, which programs pause it (default StarCitizen), and whether shots get AI descriptions (describe=false: videos are still cut into shots, descriptions wait for a better method). Only what is given changes.")]
     public string AutoSettings(bool? paused = null, string? hours = null, string? cig_check_at = null,
-        [Description("Comma-separated process names without .exe")] string? pause_while_running = null)
+        [Description("Comma-separated process names without .exe")] string? pause_while_running = null, bool? describe = null)
     {
         var a = AutomationSettings.Load(s.Settings);
         a = a with
         {
             Paused = paused ?? a.Paused,
+            Describe = describe ?? a.Describe,
             Hours = hours ?? a.Hours,
             CigCheckAt = cig_check_at ?? a.CigCheckAt,
             PauseWhileRunning = pause_while_running is null ? a.PauseWhileRunning
