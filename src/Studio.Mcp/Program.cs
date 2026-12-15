@@ -42,7 +42,8 @@ builder.Services
     .WithTools<StudioTools>()
     .WithTools<CigTools>()
     .WithTools<AnalyzeTools>()
-    .WithTools<StoryTools>();
+    .WithTools<StoryTools>()
+    .WithTools<StatementTools>();
 
 await builder.Build().RunAsync();
 return 0;
