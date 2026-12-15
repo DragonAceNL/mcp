@@ -11,6 +11,14 @@ if (args.Length > 0 && args[0] == "cig-sync")
     Console.CancelKeyPress += (_, e) => { e.Cancel = true; cts.Cancel(); };
     return await Romulans.Studio.Media.CigRunner.RunAsync(services, args[1..], cts.Token);
 }
+if (args.Length > 0 && args[0] == "transcripts")
+{
+    using var cts = new CancellationTokenSource();
+    Console.CancelKeyPress += (_, e) => { e.Cancel = true; cts.Cancel(); };
+    await services.MigrateAsync(cts.Token);
+    var (done, failed) = await services.Analyzer.TranscribeMissingAsync(args.Contains("--whisper"), l => Console.Error.WriteLine($"{DateTime.Now:HH:mm:ss} {l}"), cts.Token);
+    return failed > 0 && done == 0 ? 1 : 0;
+}
 if (args.Length > 0 && args[0] == "auto")
 {
     using var cts = new CancellationTokenSource();
