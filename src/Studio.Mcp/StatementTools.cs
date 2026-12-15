@@ -18,7 +18,7 @@ namespace Studio.Mcp;
 public sealed class StatementTools(StudioServices s)
 {
     [McpServerTool(Name = "studio_statements")]
-    [Description("What CIG said about a topic, oldest first (a timeline): exact quote, AI summary, kind (promise/plan/date/in development/design intent/number/done), time frame, speaker (when known), date and video with the second it starts (to cut the clip). Filter by words (all must appear in quote, summary or topics), person, kind, years, and only high importance.")]
+    [Description("What CIG said about a topic, oldest first (a timeline): exact quote, AI summary, kind (promise/plan/date/in development/design intent/number/done), time frame, speaker when known (by face on screen or by voice) with date and video and the second it starts (to cut the clip). Filter by words (all must appear in quote, summary or topics), person, kind, years, and only high importance.")]
     public async Task<string> Statements(
         [Description("Words, e.g. \"server meshing\", \"crafting quality\", \"Galaxy\"")] string? query = null,
         [Description("Speaker name (part of it)")] string? person = null,
@@ -40,6 +40,7 @@ public sealed class StatementTools(StudioServices s)
         foreach (var x in rows)
         {
             var who = x.Person?.Name ?? (x.PersonId is { } pid ? $"Speaker #{pid}" : "speaker unknown");
+            if (x.PersonId is not null && x.SpeakerSource is not null) who += $" (by {x.SpeakerSource})";
             sb.AppendLine($"\n#{x.Id} {x.SaidOn:yyyy-MM-dd} · {who} · {x.Kind}{(x.Timeframe is null ? "" : $" ({x.Timeframe})")}, {x.Certainty}{(x.Importance == "high" ? ", HIGH" : "")}");
             sb.AppendLine($"  \"{x.Quote}\"");
             if (x.Summary is not null) sb.AppendLine($"  → {x.Summary}");
