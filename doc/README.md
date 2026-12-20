@@ -21,6 +21,7 @@ inconsistencies with the rewrite's decision for each.
 | 8 | OBS | WebSocket (obs-websocket v5) + ffmpeg + Whisper | 36 | [08-obs.md](08-obs.md) |
 | 9 | Music | SQL Server + localhost collector + browser extension | 10 | [09-music.md](09-music.md) |
 | 10 | Studio | SQL Server + ffmpeg + Whisper (Romulans Studio library) + yt-dlp + local AI | 27 | [10-studio.md](10-studio.md) |
+| 11 | Plex | HTTP (Plex Media Server API, X-Plex-Token) | 16 | [11-plex.md](11-plex.md) |
 
 - [90-inconsistencies.md](90-inconsistencies.md) — consolidated list of every
   missing / inconsistent / wrong behaviour found (in the original TypeScript

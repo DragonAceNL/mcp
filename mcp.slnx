@@ -9,6 +9,7 @@
     <Project Path="src/Mcp.Common/Mcp.Common.csproj" />
     <Project Path="src/Music.Mcp/Music.Mcp.csproj" />
     <Project Path="src/Obs.Mcp/Obs.Mcp.csproj" />
+    <Project Path="src/Plex.Mcp/Plex.Mcp.csproj" />
     <Project Path="src/Studio.Mcp/Studio.Mcp.csproj" />
     <Project Path="src/Synology.Mcp/Synology.Mcp.csproj" />
     <Project Path="src/Tasmota.Mcp/Tasmota.Mcp.csproj" />

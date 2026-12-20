@@ -20,6 +20,7 @@ well-factored foundation instead of six copy-pasted transports.
 | OBS | WebSocket (obs-websocket v5) + ffmpeg + Whisper | record/replay/markers in OBS, clip analysis + editing (Shorts, jump cuts, captions, thumbnails), local transcription, YouTube upload (36 tools) | [src/Obs.Mcp](src/Obs.Mcp) |
 | Music | SQL Server + local collector + browser extension | Uppbeat music/sound-effect library filled while browsing: search, ★, downloads, credits, use per video (10 tools) | [src/Music.Mcp](src/Music.Mcp) |
 | Studio | SQL Server + ffmpeg + Whisper (shares Romulans Studio's library code) | footage library of the Romulans Studio app: search marked pieces, suggest pieces, frames, export, transcripts, scene changes; automatic shots + search by meaning; CIG channel sync; runs by itself; storyboards (27 tools) | [src/Studio.Mcp](src/Studio.Mcp) |
+| Plex | HTTP (Plex Media Server API) | Plex libraries: scan (also one folder), refresh metadata, list/search items, posters/art, titles, library settings (local assets), trash/optimise, raw API (16 tools) | [src/Plex.Mcp](src/Plex.Mcp) |
 
 Each server is a standalone stdio executable configured entirely through
 environment variables — the **same names** as the original TS servers, so the
@@ -54,6 +55,7 @@ src/
   Obs.Mcp/                   # OBS websocket v5 client + ffmpeg editing + Whisper; uploads via YouTube.Mcp's sign-in
   Music.Mcp/                 # Uppbeat media library (SQL Server) + localhost collector + Edge extension
   Studio.Mcp/                # Romulans Studio footage library (uses ../Romulans/tools/Studio/Romulans.Studio.Core)
+  Plex.Mcp/                  # Plex Media Server API; token from PLEX_TOKEN_FILE
 tests/
   Mcp.Validate/              # live-validation harness (launches a server, lists/calls tools)
 ```
