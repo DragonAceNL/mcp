@@ -11,6 +11,12 @@ if (args.Length > 0 && args[0] == "cig-sync")
     Console.CancelKeyPress += (_, e) => { e.Cancel = true; cts.Cancel(); };
     return await Romulans.Studio.Media.CigRunner.RunAsync(services, args[1..], cts.Token);
 }
+if (args.Length > 0 && args[0] == "cig-thumbs")
+{
+    using var cts = new CancellationTokenSource();
+    Console.CancelKeyPress += (_, e) => { e.Cancel = true; cts.Cancel(); };
+    return await Romulans.Studio.Media.CigRunner.RunThumbnailsAsync(services, cts.Token);
+}
 if (args.Length > 0 && args[0] == "transcripts")
 {
     using var cts = new CancellationTokenSource();

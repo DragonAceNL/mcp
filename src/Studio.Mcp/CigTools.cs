@@ -21,6 +21,7 @@ public sealed class CigTools(StudioServices s)
     {
         var sb = new StringBuilder();
         sb.AppendLine(CigRunner.IsRunning() ? "CIG sync is RUNNING." : "CIG sync is not running.");
+        if (CigRunner.ThumbnailsRunning()) sb.AppendLine("Thumbnail backfill is RUNNING.");
         var rows = await s.Cig.StatusAsync(ct);
         if (rows.Count == 0) sb.AppendLine("No channel list yet (start the sync).");
         foreach (var r in rows)
@@ -46,6 +47,15 @@ public sealed class CigTools(StudioServices s)
         if (CigRunner.IsRunning()) return "CIG sync is already running; see cig_status.";
         var p = RunnerLauncher.Start(s.Settings, "cig-sync", (max is { } m ? $"--max {m}" : "") + (no_images ? " --no-images" : ""));
         return $"CIG sync started (pid {p}). Follow it with cig_status; log: {s.Cig.LogFile}";
+    }
+
+    [McpServerTool(Name = "cig_thumbs_start")]
+    [Description("Start the thumbnail backfill in the background (own process): saves each downloaded CIG video's YouTube thumbnail as \"<video name>.jpg\" next to it (Plex poster), one every 1-2 s from i.ytimg.com. Resumable: skips videos that have one. Not affected by the automation's pause. Progress in cig_status' log.")]
+    public string StartThumbnails()
+    {
+        if (CigRunner.ThumbnailsRunning()) return "The thumbnail backfill is already running; see cig_status.";
+        var p = RunnerLauncher.Start(s.Settings, "cig-thumbs", "");
+        return $"Thumbnail backfill started (pid {p}). Log: {s.Cig.LogFile}";
     }
 
     [McpServerTool(Name = "cig_sync_stop")]
