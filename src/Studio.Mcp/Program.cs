@@ -17,6 +17,16 @@ if (args.Length > 0 && args[0] == "cig-thumbs")
     Console.CancelKeyPress += (_, e) => { e.Cancel = true; cts.Cancel(); };
     return await Romulans.Studio.Media.CigRunner.RunThumbnailsAsync(services, cts.Token);
 }
+if (args.Length > 0 && args[0] == "plex-cig")
+{
+    // Plex metadata for the CIG videos library: plex-cig [--show <folder>] [--force]
+    using var cts = new CancellationTokenSource();
+    Console.CancelKeyPress += (_, e) => { e.Cancel = true; cts.Cancel(); };
+    var show = args.SkipWhile(a => a != "--show").Skip(1).FirstOrDefault();
+    var report = await services.Plex.ApplyAsync(show, args.Contains("--force"), cts.Token);
+    Console.WriteLine(report);
+    return report.Skipped is null ? 0 : 1;
+}
 if (args.Length > 0 && args[0] == "transcripts")
 {
     using var cts = new CancellationTokenSource();

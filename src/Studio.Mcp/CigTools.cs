@@ -49,6 +49,13 @@ public sealed class CigTools(StudioServices s)
         return $"CIG sync started (pid {p}). Follow it with cig_status; log: {s.Cig.LogFile}";
     }
 
+    [McpServerTool(Name = "cig_plex_metadata")]
+    [Description("WRITE (Plex): give the Plex library with \"CIG videos\" our own metadata: show = folder name, summary, studio, genres, local poster/background; episode = YouTube title (without \"Star Citizen |\" and the show name), publish date, description, local thumbnail, numbered by date. Fields are locked; only changed items are written. Keeps the library on the Personal Media agent (no online matching). Runs after every CIG download by itself.")]
+    public async Task<string> PlexMetadata(
+        [Description("Only this show folder (e.g. \"Inside Star Citizen\"); default all.")] string? show = null,
+        [Description("Write every item even when unchanged (default false).")] bool force = false,
+        CancellationToken ct = default) => (await s.Plex.ApplyAsync(show, force, ct)).ToString();
+
     [McpServerTool(Name = "cig_thumbs_start")]
     [Description("Start the thumbnail backfill in the background (own process): saves each downloaded CIG video's YouTube thumbnail as \"<video name>.jpg\" next to it (Plex poster), one every 1-2 s from i.ytimg.com. Resumable: skips videos that have one. Not affected by the automation's pause. Progress in cig_status' log.")]
     public string StartThumbnails()
