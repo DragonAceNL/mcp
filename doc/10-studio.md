@@ -25,7 +25,7 @@ new pieces that stay **suggested** until he accepts them in the app.
 | `STUDIO_DB_CONNECTION` | `Server=DRAGON-DB;Database=ROMULANSMEDIA;Integrated Security=true;TrustServerCertificate=true` | database |
 | `STUDIO_DATA_DIR` | `%LOCALAPPDATA%\RomulansStudio` | thumbnails, exports, renders |
 
-## Tools (27)
+## Tools (32)
 
 | Tool | What |
 |------|------|
@@ -56,6 +56,12 @@ new pieces that stay **suggested** until he accepts them in the app.
 | `cig_status` | CIG sync progress per category, running or not, free space, last log lines |
 | `cig_sync_start` | start the CIG sync in its own background process (list → ship pictures/Fankit → all new videos) |
 | `cig_sync_stop` | stop the sync after the current video |
+| `studio_statements` | what CIG said about a topic (statements from transcripts: quote, kind, speaker, date, video, second) |
+| `studio_people` / `studio_person` | people who talk in the footage (named from CIG's captions) / set a name by hand |
+| `studio_transcripts` | search what is SAID: transcript passages by words (full-text, word forms, phrases), by meaning, or both; filters video, years, a ship/item/place named in it |
+| `studio_entity` | one ship / item / place: where it is said (line, video, second), CIG's statements about it, the shots where the recognition model saw it (checked tags first) |
+
+Knowledge tables and how they are filled: Romulans `docs/studio.md` "Knowledge".
 
 ## Automation
 
